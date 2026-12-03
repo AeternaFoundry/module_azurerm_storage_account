@@ -243,6 +243,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_accounts : (
+        can(regex("\\A([a-z0-9]{3,24})\\z", v.name))
+      )
+    ])
+    error_message = "can only consist of lowercase letters and numbers, and must be between 3 and 24 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -267,6 +275,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_accounts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.account_kind == null || (contains(["BlobStorage", "BlockBlobStorage", "FileStorage", "Storage", "StorageV2"], v.account_kind))
+      )
+    ])
+    error_message = "must be one of: BlobStorage, BlockBlobStorage, FileStorage, Storage, StorageV2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        contains(["Premium", "Standard"], v.account_tier)
+      )
+    ])
+    error_message = "must be one of: Premium, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
         v.provisioned_billing_model_version == null || (contains(["V2"], v.provisioned_billing_model_version))
       )
     ])
@@ -279,6 +311,22 @@ EOT
       )
     ])
     error_message = "must be one of: LRS, ZRS, GRS, RAGRS, GZRS, RAGZRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.access_tier == null || (contains(["Cold", "Cool", "Hot", "Premium", "Smart"], v.access_tier))
+      )
+    ])
+    error_message = "must be one of: Cold, Cool, Hot, Premium, Smart"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.azure_files_authentication == null || (contains(["AADDS", "AADKERB", "AD"], v.azure_files_authentication.directory_type))
+      )
+    ])
+    error_message = "must be one of: AADDS, AADKERB, AD"
   }
   validation {
     condition = alltrue([
@@ -331,6 +379,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_accounts : (
+        v.azure_files_authentication == null || (v.azure_files_authentication.default_share_level_permission == null || (contains(["None", "StorageFileDataSmbShareContributor", "StorageFileDataSmbShareElevatedContributor", "StorageFileDataSmbShareReader"], v.azure_files_authentication.default_share_level_permission)))
+      )
+    ])
+    error_message = "must be one of: None, StorageFileDataSmbShareContributor, StorageFileDataSmbShareElevatedContributor, StorageFileDataSmbShareReader"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
         v.edge_zone == null || (length(v.edge_zone) > 0)
       )
     ])
@@ -339,10 +395,66 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_accounts : (
+        v.immutability_policy == null || (contains(["Disabled", "Locked", "Unlocked"], v.immutability_policy.state))
+      )
+    ])
+    error_message = "must be one of: Disabled, Locked, Unlocked"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.min_tls_version == null || (contains(["TLS1_2"], v.min_tls_version))
+      )
+    ])
+    error_message = "must be one of: TLS1_2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.dns_endpoint_type == null || (contains(["AzureDnsZone", "Standard"], v.dns_endpoint_type))
+      )
+    ])
+    error_message = "must be one of: AzureDnsZone, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.network_rules == null || (v.network_rules.bypass == null || (alltrue([for x in v.network_rules.bypass : contains(["AzureServices", "Logging", "Metrics", "None"], x)])))
+      )
+    ])
+    error_message = "must be one of: AzureServices, Logging, Metrics, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.network_rules == null || (v.network_rules.ip_rules == null || (alltrue([for x in v.network_rules.ip_rules : can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}(/([0-9]|[1-2][0-9]|30))?$", x))])))
+      )
+    ])
+    error_message = "[from validate.StorageAccountIpRule: must match ^([0-9]{1,3}\\.){3}[0-9]{1,3}(/([0-9]|[1-2][0-9]|30))?$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.network_rules == null || (contains(["Allow", "Deny"], v.network_rules.default_action))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
         v.network_rules == null || (v.network_rules.private_link_access == null || alltrue([for item in v.network_rules.private_link_access : (item.endpoint_tenant_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", item.endpoint_tenant_id))))]))
       )
     ])
     error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
   }
   validation {
     condition = alltrue([
@@ -391,6 +503,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 365"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.routing == null || (v.routing.choice == null || (contains(["InternetRouting", "MicrosoftRouting"], v.routing.choice)))
+      )
+    ])
+    error_message = "must be one of: InternetRouting, MicrosoftRouting"
   }
   validation {
     condition = alltrue([
@@ -451,10 +571,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_accounts : (
+        v.queue_encryption_key_type == null || (contains(["Account", "Service"], v.queue_encryption_key_type))
+      )
+    ])
+    error_message = "must be one of: Account, Service"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.table_encryption_key_type == null || (contains(["Account", "Service"], v.table_encryption_key_type))
+      )
+    ])
+    error_message = "must be one of: Account, Service"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.sas_policy == null || (v.sas_policy.expiration_action == null || (contains(["Block", "Log"], v.sas_policy.expiration_action)))
+      )
+    ])
+    error_message = "must be one of: Block, Log"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
         v.sas_policy == null || (length(v.sas_policy.expiration_period) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.allowed_copy_scope == null || (contains(["AAD", "All", "PrivateLink"], v.allowed_copy_scope))
+      )
+    ])
+    error_message = "must be one of: AAD, All, PrivateLink"
   }
   validation {
     condition = alltrue([
@@ -464,6 +616,6 @@ EOT
     ])
     error_message = "[from validate.StorageAccountTags: invalid when len(value) > 50]"
   }
-  # Note: 35 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

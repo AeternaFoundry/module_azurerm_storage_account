@@ -14,6 +14,14 @@ output "storage_accounts_account_replication_type" {
   description = "Map of account_replication_type values across all storage_accounts, keyed the same as var.storage_accounts"
   value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.account_replication_type if v.account_replication_type != null && length(v.account_replication_type) > 0 }
 }
+output "storage_accounts_account_replication_type_migrating_to" {
+  description = "Map of account_replication_type_migrating_to values across all storage_accounts, keyed the same as var.storage_accounts"
+  value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.account_replication_type_migrating_to if v.account_replication_type_migrating_to != null && length(v.account_replication_type_migrating_to) > 0 }
+}
+output "storage_accounts_account_replication_type_migration_in_progress" {
+  description = "Map of account_replication_type_migration_in_progress values across all storage_accounts, keyed the same as var.storage_accounts"
+  value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.account_replication_type_migration_in_progress if v.account_replication_type_migration_in_progress != null }
+}
 output "storage_accounts_account_tier" {
   description = "Map of account_tier values across all storage_accounts, keyed the same as var.storage_accounts"
   value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.account_tier if v.account_tier != null && length(v.account_tier) > 0 }
