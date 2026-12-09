@@ -10,13 +10,14 @@ resource "azurerm_storage_account" "storage_accounts" {
   sftp_enabled                      = each.value.sftp_enabled
   queue_encryption_key_type         = each.value.queue_encryption_key_type
   public_network_access_enabled     = each.value.public_network_access_enabled
+  public_network_access             = each.value.public_network_access
   provisioned_billing_model_version = each.value.provisioned_billing_model_version
   nfsv3_enabled                     = each.value.nfsv3_enabled
   min_tls_version                   = each.value.min_tls_version
   local_user_enabled                = each.value.local_user_enabled
   large_file_share_enabled          = each.value.large_file_share_enabled
-  is_hns_enabled                    = each.value.is_hns_enabled
   https_traffic_only_enabled        = each.value.https_traffic_only_enabled
+  infrastructure_encryption_enabled = each.value.infrastructure_encryption_enabled
   table_encryption_key_type         = each.value.table_encryption_key_type
   edge_zone                         = each.value.edge_zone
   dns_endpoint_type                 = each.value.dns_endpoint_type
@@ -26,7 +27,7 @@ resource "azurerm_storage_account" "storage_accounts" {
   allow_nested_items_to_be_public   = each.value.allow_nested_items_to_be_public
   account_kind                      = each.value.account_kind
   access_tier                       = each.value.access_tier
-  infrastructure_encryption_enabled = each.value.infrastructure_encryption_enabled
+  is_hns_enabled                    = each.value.is_hns_enabled
   tags                              = each.value.tags
 
   dynamic "azure_files_authentication" {
@@ -184,6 +185,16 @@ resource "azurerm_storage_account" "storage_accounts" {
           versions                        = smb.value.versions
         }
       }
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
     }
   }
 }

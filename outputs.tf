@@ -265,6 +265,10 @@ output "storage_accounts_provisioned_billing_model_version" {
   description = "Map of provisioned_billing_model_version values across all storage_accounts, keyed the same as var.storage_accounts"
   value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.provisioned_billing_model_version if v.provisioned_billing_model_version != null && length(v.provisioned_billing_model_version) > 0 }
 }
+output "storage_accounts_public_network_access" {
+  description = "Map of public_network_access values across all storage_accounts, keyed the same as var.storage_accounts"
+  value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.public_network_access if v.public_network_access != null && length(v.public_network_access) > 0 }
+}
 output "storage_accounts_public_network_access_enabled" {
   description = "Map of public_network_access_enabled values across all storage_accounts, keyed the same as var.storage_accounts"
   value       = { for k, v in azurerm_storage_account.storage_accounts : k => v.public_network_access_enabled if v.public_network_access_enabled != null }

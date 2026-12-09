@@ -24,6 +24,7 @@ Optional:
     - min_tls_version
     - nfsv3_enabled
     - provisioned_billing_model_version
+    - public_network_access
     - public_network_access_enabled
     - queue_encryption_key_type
     - sftp_enabled
@@ -102,6 +103,11 @@ Optional:
             - kerberos_ticket_encryption_type (optional)
             - multichannel_enabled (optional)
             - versions (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -114,13 +120,14 @@ EOT
     sftp_enabled                      = optional(bool)
     queue_encryption_key_type         = optional(string)
     public_network_access_enabled     = optional(bool)
+    public_network_access             = optional(string)
     provisioned_billing_model_version = optional(string)
     nfsv3_enabled                     = optional(bool)
     min_tls_version                   = optional(string)
     local_user_enabled                = optional(bool)
     large_file_share_enabled          = optional(bool)
-    is_hns_enabled                    = optional(bool)
     https_traffic_only_enabled        = optional(bool)
+    infrastructure_encryption_enabled = optional(bool)
     table_encryption_key_type         = optional(string)
     edge_zone                         = optional(string)
     dns_endpoint_type                 = optional(string)
@@ -130,7 +137,7 @@ EOT
     allow_nested_items_to_be_public   = optional(bool)
     account_kind                      = optional(string)
     access_tier                       = optional(string)
-    infrastructure_encryption_enabled = optional(bool)
+    is_hns_enabled                    = optional(bool)
     tags                              = optional(map(string))
     azure_files_authentication = optional(object({
       active_directory = optional(object({
@@ -222,6 +229,12 @@ EOT
         multichannel_enabled            = optional(bool)
         versions                        = optional(set(string))
       }))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
@@ -407,6 +420,14 @@ EOT
       )
     ])
     error_message = "must be one of: TLS1_2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_accounts : (
+        v.public_network_access == null || (contains(["Disabled", "Enabled", "SecuredByPerimeter"], v.public_network_access))
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled, SecuredByPerimeter"
   }
   validation {
     condition = alltrue([
