@@ -304,10 +304,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_accounts : (
-        v.account_kind == null || (contains(["BlobStorage", "BlockBlobStorage", "FileStorage", "Storage", "StorageV2"], v.account_kind))
+        v.account_kind == null || (contains(["BlobStorage", "BlockBlobStorage", "FileStorage", "StorageV2"], v.account_kind))
       )
     ])
-    error_message = "must be one of: \"BlobStorage\", \"BlockBlobStorage\", \"FileStorage\", \"Storage\", \"StorageV2\""
+    error_message = "must be one of: \"BlobStorage\", \"BlockBlobStorage\", \"FileStorage\", \"StorageV2\""
   }
   validation {
     condition = alltrue([
